@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>TactiPrint3D Business Companion</title>
+    <meta name="theme-color" content="#000000">
+    <link rel="manifest" href="manifest.json">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="icon" href="icons/logo.png?v=50">
+    <link rel="apple-touch-icon" href="icons/logo.png?v=50">
+    <link rel="stylesheet" href="css/styles.css?v=50">
+    <script src="js/app.js?v=50" defer></script>
+</head>
+<body>
+    <!-- SIGN-IN SCREEN -->
+    <div id="signInScreen" class="onboarding-overlay hidden">
+        <div class="onboarding-content">
+            <img src="icons/logo.png?v=50" alt="TactiPrint3D" style="height: 60px; margin-bottom: 1rem; border-radius: 12px;">
+            <h2>Welcome to TactiPrint3D</h2>
+            <p>The business companion for 3D printing sellers.</p>
+            <p style="font-size: 0.8rem; color: var(--text-tertiary); margin-bottom: 1.5rem;">Track inventory, filament, sales, and real profits — all in one app.</p>
+            <button id="googleSignInBtn" class="btn btn-primary btn-large" style="background-color: #FFFFFF; color: #000000; font-weight: 600;">
+                <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09C6.22 6.86 8.87 4.75 12 4.75z"/></svg>
+                Sign in with Google
+            </button>
+            <p id="signInError" style="color: var(--danger); font-size: 0.85rem; margin-top: 1rem;"></p>
+            <p style="font-size: 0.75rem; color: var(--text-tertiary); margin-top: 1.5rem;">By continuing, you agree to our simple terms: your data is yours, export it anytime.</p>
+        </div>
+    </div>
+
+    <header class="navbar">
+        <div class="nav-left">
+            <button id="menuBtn" class="btn-icon hamburger-btn" title="Menu" aria-label="Open Menu">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+            <div class="nav-brand" id="brandLogoLink" style="cursor: pointer;">
+                <img src="icons/logo.png?v=50" alt="TactiPrint3D" class="navbar-logo">
+                <span class="brand-text">TactiPrint<span class="accent-text">3D</span></span>
+            </div>
+        </div>
+        <nav class="top-nav-links" id="topNavLinks"></nav>
+        <div class="nav-actions">
+            <span id="proBadge" class="pro-badge hidden" title="TactiPrint3D Pro">PRO</span>
+            <button id="undoBtn" class="btn-icon undo-btn hidden" title="Undo Last Action" aria-label="Undo Last Action">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+            </button>
+            <button id="refreshBtn" class="btn-icon" title="Refresh Data" aria-label="Refresh Data">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            </button>
+            <button id="settingsBtn" class="btn-icon" title="Settings" aria-label="Settings">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </button>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <section id="page-dashboard" class="page active">
+            <h1 class="page-title">Dashboard</h1>
+            <div class="dashboard-grid">
+                <div class="card"><div class="card-header"><h3>Inventory Summary</h3></div><div class="card-body"><p class="big-stat" id="invTotal">0</p><p class="stat-label">Total Items in Stock</p></div></div>
+                <div class="card"><div class="card-header"><h3>Out of Stock</h3></div><div class="card-body"><p class="big-stat" id="invOutOfStock">0</p><p class="stat-label">Products need restocking</p></div></div>
+                <div class="card"><div class="card-header"><h3>Filament Summary</h3></div><div class="card-body"><p class="big-stat" id="filTotal">0</p><p class="stat-label">Active Spools</p></div></div>
+                <div class="card"><div class="card-header"><h3>Filament Remaining</h3></div><div class="card-body"><p class="big-stat" id="filRemaining">0</p><p class="stat-label">Grams On Hand</p></div></div>
+                <div class="card"><div class="card-header"><h3>Needs Attention</h3></div><div class="card-body alert-list" id="alertsList"><p class="stat-label">Loading...</p></div></div>
+                <div class="card quick-actions-card"><div class="card-header"><h3>Quick Actions</h3></div><div class="card-body action-buttons">
+                    <button class="btn btn-primary" data-action="print">Print Item</button>
+                    <button class="btn btn-primary" data-action="sales">Record Sale</button>
+                    <button class="btn btn-primary" data-action="filament">Add Filament</button>
+                    <button class="btn btn-secondary" data-nav="inventory">View Inventory</button>
+                </div></div>
+                <div class="card"><div class="card-header"><h3>Total Sales</h3></div><div class="card-body"><p class="big-stat" id="dashTotalSales">0</p><p class="stat-label">All-Time Units Sold</p></div></div>
+                <div class="card"><div class="card-header"><h3>Top Product</h3></div><div class="card-body"><p class="big-stat" id="dashTopProduct" style="font-size: 1.3rem;">-</p><p class="stat-label">Best Seller</p></div></div>
+                <div class="card"><div class="card-header"><h3>Avg Order Value</h3></div><div class="card-body"><p class="big-stat" id="dashAOV">$0</p><p class="stat-label">Per Sale</p></div></div>
+                <div class="card span-2"><div class="card-header"><h3>Sales by Product</h3></div><div class="card-body"><div class="chart-container"><canvas id="salesChart"></canvas></div></div></div>
+            </div>
+        </section>
+
+        <section id="page-printer" class="page">
+            <h1 class="page-title">Printer Control</h1>
+            <div class="dashboard-grid">
+                <div class="card span-3">
+                    <div class="card-header"><h3>Live Camera Feed</h3></div>
+                    <div class="card-body printer-container">
+                        <iframe id="printerIframe" class="printer-iframe" title="Elegoo Printer"></iframe>
+                    </div>
+                    <div style="padding: 1rem 1.5rem; display: flex; gap: 10px;">
+                        <a id="printerInterfaceLink" href="#" target="_blank" class="btn btn-secondary" style="flex: 1;">Open Printer Interface</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="page-inventory" class="page">
+            <h1 class="page-title">Inventory</h1>
+            <div class="toolbar"><input type="text" id="inventorySearch" class="search-input" placeholder="Search SKU, products or colors..."><button class="btn btn-primary" id="openAddProductBtn">Add Product</button></div>
+            <div class="table-container"><table class="data-table"><thead><tr><th>SKU</th><th>Product</th><th>Color</th><th>Quantity</th><th>Weight</th><th>Print Time</th><th>Dimensions</th><th>Price</th><th>Status</th><th>Actions</th></tr></thead><tbody id="inventoryTableBody"></tbody></table></div>
+        </section>
+
+        <section id="page-print" class="page">
+            <h1 class="page-title">Print Item</h1>
+            <div class="form-container">
+                <div class="form-card">
+                    <div class="form-group"><label for="printProduct">Product</label><select id="printProduct" class="select-input"></select></div>
+                    <div class="form-group"><label for="printColor">Color</label><select id="printColor" class="select-input"></select></div>
+                    <div class="form-group"><label for="printQty">Quantity</label><input type="number" id="printQty" class="select-input" value="1" min="1"></div>
+                    <div class="form-group btn-row">
+                        <button id="printSubmitBtn" class="btn btn-primary btn-large">Finished Printing</button>
+                        <button id="printUndoBtn" class="btn btn-ghost hidden">Undo</button>
+                    </div>
+                    <div id="printSuccess" class="success-state hidden"><p>Added to inventory and deducted from the active spool.</p></div>
+                </div>
+                <div class="status-card">
+                    <div class="card-header"><h3>Live Status</h3></div>
+                    <div class="status-item"><span>Current Stock:</span> <strong id="printStatusStock">-</strong></div>
+                    <div class="status-item"><span>Filament Used:</span> <strong id="printStatusWeight">-</strong></div>
+                    <div class="status-item"><span>Est. Electricity Cost:</span> <strong id="printStatusElec">-</strong></div>
+                    <div class="status-item"><span>Active Spool:</span> <strong id="printStatusSpool">-</strong></div>
+                    <div class="status-item"><span>Spool Remaining:</span> <strong id="printStatusGrams">-</strong></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="page-sales" class="page">
+            <h1 class="page-title">Record Sale</h1>
+            <div class="form-container">
+                <div class="form-card">
+                    <div class="form-group"><label for="salesProduct">Product</label><select id="salesProduct" class="select-input"></select></div>
+                    <div class="form-group"><label for="salesColor">Color</label><select id="salesColor" class="select-input"></select></div>
+                    <div class="form-group"><label for="salesQty">Quantity</label><input type="number" id="salesQty" class="select-input" value="1" min="1"></div>
+                    <div class="form-group btn-row">
+                        <button id="salesSubmitBtn" class="btn btn-primary btn-large">Record Sale</button>
+                        <button id="salesUndoBtn" class="btn btn-ghost hidden">Undo</button>
+                    </div>
+                    <div id="salesSuccess" class="success-state hidden"><p>Sale recorded. Inventory updated.</p></div>
+                </div>
+                <div class="status-card">
+                    <div class="card-header"><h3>Live Status</h3></div>
+                    <div class="status-item"><span>Current Stock:</span> <strong id="salesStatusStock">-</strong></div>
+                    <div class="status-item"><span>Selling Price:</span> <strong id="salesStatusPrice">-</strong></div>
+                    <div class="status-item"><span>Material Cost:</span> <strong id="salesStatusCost">-</strong></div>
+                    <div class="status-item"><span>Est. Electricity Cost:</span> <strong id="salesStatusElec">-</strong></div>
+                    <div class="status-item"><span>Packaging Cost:</span> <strong id="salesStatusPackaging">-</strong></div>
+                    <div class="status-item"><span>Marketplace Fees:</span> <strong id="salesStatusFees">-</strong></div>
+                    <div class="status-item"><span>Profit per Unit:</span> <strong id="salesStatusProfit">-</strong></div>
+                    <div class="status-item"><span>Profit Margin:</span> <strong id="salesStatusMargin">-</strong></div>
+                    <div class="status-item"><span>Profit / Print Hour:</span> <strong id="salesStatusPerHour">-</strong></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="page-filament" class="page">
+            <h1 class="page-title">Filament Inventory</h1>
+            <div class="active-spools-section">
+                <h3>Active Spools</h3>
+                <div class="active-spools-grid" id="activeSpoolsGrid"></div>
+            </div>
+            <div class="toolbar"><h3>All Spools</h3><button class="btn btn-primary" id="openModalBtn">Add Filament</button></div>
+            <div class="filament-grid" id="filamentGrid"></div>
+        </section>
+
+        <section id="page-finances" class="page">
+            <h1 class="page-title">Finances</h1>
+            <div class="stats-row-grid">
+                <div class="card"><div class="card-header"><h3>Total Revenue (YTD)</h3></div><div class="card-body"><p class="big-stat" id="ytdRevenue" style="color: var(--success);">$0</p><p class="stat-label">Year to Date</p></div></div>
+                <div class="card"><div class="card-header"><h3>Total Expenses (YTD)</h3></div><div class="card-body"><p class="big-stat" id="ytdExpenses" style="color: var(--warning);">$0</p><p class="stat-label">Year to Date</p></div></div>
+                <div class="card"><div class="card-header"><h3>Net Profit (YTD)</h3></div><div class="card-body"><p class="big-stat" id="ytdProfit">$0</p><p class="stat-label">Year to Date</p></div></div>
+            </div>
+            <div class="finance-charts-grid">
+                <div class="card"><div class="card-header"><h3>Monthly Revenue vs Expenses</h3></div><div class="card-body"><div class="chart-container"><canvas id="profitChart"></canvas></div></div></div>
+                <div class="card"><div class="card-header"><h3>Expenses by Category</h3></div><div class="card-body"><div class="chart-container"><canvas id="expensesChart"></canvas></div></div></div>
+            </div>
+            <div class="form-container">
+                <div class="card"><div class="card-header"><h3>Add Income</h3></div><div class="card-body">
+                    <div class="form-group"><label for="incDate">Date</label><input type="date" id="incDate" class="select-input"></div>
+                    <div class="form-group"><label for="incDescription">Description</label><input type="text" id="incDescription" class="select-input" placeholder="e.g., Etsy Payout"></div>
+                    <div class="form-group"><label for="incAmount">Amount ($)</label><input type="number" step="0.01" id="incAmount" class="select-input" placeholder="e.g., 150.00"></div>
+                    <button id="incSubmitBtn" class="btn btn-primary btn-large">Add Income</button>
+                </div></div>
+                <div class="card"><div class="card-header"><h3>Add Expense</h3></div><div class="card-body">
+                    <div class="form-group"><label for="expDate">Date</label><input type="date" id="expDate" class="select-input"></div>
+                    <div class="form-group"><label for="expCategory">Category</label>
+                        <select id="expCategory" class="select-input">
+                            <option value="Filaments & Materials">Filaments & Materials</option>
+                            <option value="Printer Parts & Maintenance">Printer Parts & Maintenance</option>
+                            <option value="Packaging & Shipping">Packaging & Shipping Supplies</option>
+                            <option value="Etsy Fees">Etsy Fees</option>
+                            <option value="Software & Subscriptions">Software & Subscriptions</option>
+                            <option value="Equipment & Tools">Equipment & Tools</option>
+                            <option value="Electricity">Electricity</option>
+                            <option value="Marketing & Advertising">Marketing & Advertising</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label for="expDescription">Description</label><input type="text" id="expDescription" class="select-input" placeholder="e.g., Nozzle replacement"></div>
+                    <div class="form-group"><label for="expAmount">Amount ($)</label><input type="number" step="0.01" id="expAmount" class="select-input" placeholder="e.g., 12.99"></div>
+                    <button id="expSubmitBtn" class="btn btn-primary btn-large">Add Expense</button>
+                </div></div>
+            </div>
+            <div class="finance-tables">
+                <div class="card"><div class="card-header"><h3>Recent Income</h3><button id="exportIncomeBtn" class="btn-icon btn-export" title="Export CSV" aria-label="Export Income CSV"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button></div><div class="card-body">
+                    <div class="table-container"><table class="data-table"><thead><tr><th>Date</th><th>Description</th><th>Amount</th><th>Actions</th></tr></thead><tbody id="incomeTableBody"></tbody></table></div>
+                </div></div>
+                <div class="card"><div class="card-header"><h3>Recent Expenses</h3><button id="exportExpensesBtn" class="btn-icon btn-export" title="Export CSV" aria-label="Export Expenses CSV"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button></div><div class="card-body">
+                    <div class="table-container"><table class="data-table"><thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Amount</th><th>Actions</th></tr></thead><tbody id="expensesTableBody"></tbody></table></div>
+                </div></div>
+            </div>
+        </section>
+
+        <section id="page-settings" class="page">
+            <h1 class="page-title">Settings</h1>
+            <div class="form-card">
+                <div class="form-group">
+                    <h3>Account</h3>
+                    <input type="text" id="accountEmailDisplay" class="select-input" readonly>
+                    <small>You're signed in. Your data syncs to any device where you sign in with the same Google account.</small>
+                </div>
+                <button id="signOutBtn" class="btn btn-secondary" style="margin-bottom: 2rem;">Sign Out</button>
+
+                <div class="form-group" id="proSection">
+                    <h3>TactiPrint3D Pro</h3>
+                    <div id="proActiveBox" class="hidden" style="background: rgba(48,209,88,0.1); border: 1px solid rgba(48,209,88,0.3); border-radius: 12px; padding: 1rem; margin-bottom: 1rem;">
+                        <strong style="color: var(--success);">✅ Pro Active</strong>
+                        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.3rem;">Unlimited products, spools, sales, and advanced profit analytics. Thanks for supporting TactiPrint3D!</p>
+                    </div>
+                    <div id="proUpgradeBox">
+                        <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 0.8rem;">You're on the <strong>Free plan</strong>: 3 products, 2 spools, 20 sales, 15 finance entries.</p>
+                        <a href="https://tactiprint3d.lemonsqueezy.com/checkout" target="_blank" class="btn btn-primary btn-large" style="text-decoration: none; margin-bottom: 1rem;">Upgrade to Pro — $4.99/month</a>
+                        <div class="form-group"><label for="licenseKeyInput">License Key</label><input type="text" id="licenseKeyInput" class="select-input" placeholder="Paste the key from your purchase email"></div>
+                        <button id="activateLicenseBtn" class="btn btn-secondary btn-large">Activate Pro</button>
+                    </div>
+                </div>
+
+                <div class="form-group"><label for="printerIpInput">Printer IP Address</label><input type="text" id="printerIpInput" class="select-input" placeholder="e.g., 192.168.0.107"><small>Your Elegoo printer's local IP address on your network.</small></div>
+                <button id="savePrinterIpBtn" class="btn btn-primary" style="margin-bottom: 2rem;">Save Printer IP</button>
+                <div class="form-group">
+                    <h3>Cost Calculation Settings</h3>
+                    <div class="form-group"><label for="wasteFactorInput">Waste Factor (%)</label><input type="number" step="0.1" id="wasteFactorInput" class="select-input" value="8" min="0" max="100"><small>Accounts for purge, cleanup, and failed prints. Default: 8%</small></div>
+                    <div class="form-group"><label for="elecRateInput">Electricity Rate ($/kWh)</label><input type="number" step="0.01" id="elecRateInput" class="select-input" value="0.15"><small>Your actual power cost per kWh.</small></div>
+                    <div class="form-group"><label for="powerDrawInput">Printer Power Draw (kW/hr)</label><input type="number" step="0.01" id="powerDrawInput" class="select-input" value="0.3"><small>Your printer's power consumption.</small></div>
+                    <button id="saveCostSettingsBtn" class="btn btn-primary" style="margin-bottom: 2rem;">Save Cost Settings</button>
+                </div>
+                <div class="form-group">
+                    <h3>Data Backup</h3>
+                    <button id="exportAllDataBtn" class="btn btn-primary" style="margin-bottom: 1rem;">Download Full Backup (JSON)</button>
+                    <small>Exports all inventory, filament, income, expenses, and sales as a single file.</small>
+                </div>
+                <div class="form-group">
+                    <label>Appearance</label>
+                    <div class="theme-toggle-container">
+                        <span>Dark Mode</span>
+                        <label class="ios-switch"><input type="checkbox" id="themeToggle"><span class="slider"></span></label>
+                        <span>Light Mode</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <h3>About TactiPrint3D</h3>
+                    <p class="about-text">Hey, I'm Jacob. I'm 16, and I run TactiPrints 3D, an Etsy shop where I design and sell 3D printed stuff.</p>
+                    <p class="about-text" style="margin-top: 0.5rem;">When my shop started getting busier, I tried to find an app to keep track of my prints, filament, and how much money I was actually making. Everything I found was either made for giant print farms, cost a fortune, or was so complicated I gave up on it in a day. So I was stuck doing what most of us do — a messy spreadsheet that never got updated.</p>
+                    <p class="about-text" style="margin-top: 0.5rem;">Eventually I got sick of it and decided to build the thing I wished existed. This app is it. Every feature in here came from a problem I actually ran into running my shop — like forgetting which spool I was printing from, or not really knowing if a product was profitable after filament, electricity, and Etsy fees.</p>
+                    <p class="about-text" style="margin-top: 0.5rem;">If you sell 3D prints, I made this for you. And if there's something you wish it did, tell me — I'm literally adding features all the time: <strong>tactiprints.co@gmail.com</strong></p>
+                    <p class="about-text" style="margin-top: 0.5rem;">— Jacob</p>
+                </div>
+                <div class="form-group">
+                    <h3>Printer Connection Security Notice</h3>
+                    <p class="about-text" style="font-size: 0.8rem;">⚠️ The printer camera feed connects to your printer over your local home network using an unencrypted (HTTP) connection. This is normal for local printer access, but it means: (1) it only works when your device is on the same Wi-Fi as your printer, and (2) never expose your printer's IP address to the public internet. All your business data (inventory, sales, finances) is securely encrypted and stored separately in the cloud.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="filamentModal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header"><h3>Add Filament</h3><button class="btn-icon modal-close-btn" id="closeModalBtn" title="Close" aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+            <div class="modal-body">
+                <div class="form-group"><label for="newFilSpoolId">Spool ID</label><input type="text" id="newFilSpoolId" class="select-input" placeholder="e.g., RD - 1"></div>
+                <div class="form-group"><label for="newFilColor">Color</label><input type="text" id="newFilColor" class="select-input" placeholder="Type a color name" list="colorOptions"></div>
+                <div class="form-group"><label for="newFilBrand">Brand</label><input type="text" id="newFilBrand" class="select-input" value="ELEGOO"></div>
+                <div class="form-group"><label for="newFilMaterial">Material</label><input type="text" id="newFilMaterial" class="select-input" value="Matte PLA"></div>
+                <div class="form-group"><label for="newFilCost">Cost ($)</label><input type="number" step="0.01" id="newFilCost" class="select-input" placeholder="e.g., 15.99"></div>
+                <div class="form-group"><label for="newFilLink">Purchase Link</label><input type="url" id="newFilLink" class="select-input" placeholder="https://..."></div>
+                <div class="form-group"><label for="newFilDate">Purchase Date</label><input type="date" id="newFilDate" class="select-input"></div>
+                <div class="form-group"><label for="newFilWeight">Spool Weight (g)</label>
+                    <select id="newFilWeight" class="select-input">
+                        <option value="250">250 g</option>
+                        <option value="500">500 g</option>
+                        <option value="1000" selected>1000 g (1 kg)</option>
+                        <option value="2000">2000 g (2 kg)</option>
+                        <option value="3000">3000 g (3 kg)</option>
+                        <option value="5000">5000 g (5 kg)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-ghost" id="cancelModalBtn">Cancel</button><button class="btn btn-primary" id="saveFilamentBtn">Save Filament</button></div>
+        </div>
+    </div>
+
+    <div id="editExpenseModal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header"><h3>Edit Expense</h3><button class="btn-icon modal-close-btn" id="closeEditExpenseModalBtn" title="Close" aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+            <div class="modal-body">
+                <div class="form-group"><label for="editExpDate">Date</label><input type="date" id="editExpDate" class="select-input"></div>
+                <div class="form-group"><label for="editExpCategory">Category</label>
+                    <select id="editExpCategory" class="select-input">
+                        <option value="Filaments & Materials">Filaments & Materials</option>
+                        <option value="Printer Parts & Maintenance">Printer Parts & Maintenance</option>
+                        <option value="Packaging & Shipping">Packaging & Shipping Supplies</option>
+                        <option value="Etsy Fees">Etsy Fees</option>
+                        <option value="Software & Subscriptions">Software & Subscriptions</option>
+                        <option value="Equipment & Tools">Equipment & Tools</option>
+                        <option value="Electricity">Electricity</option>
+                        <option value="Marketing & Advertising">Marketing & Advertising</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group"><label for="editExpDescription">Description</label><input type="text" id="editExpDescription" class="select-input"></div>
+                <div class="form-group"><label for="editExpAmount">Amount ($)</label><input type="number" step="0.01" id="editExpAmount" class="select-input"></div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-ghost" id="cancelEditExpenseBtn">Cancel</button><button class="btn btn-primary" id="saveEditExpenseBtn">Save Changes</button></div>
+        </div>
+    </div>
+
+    <div id="editIncomeModal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header"><h3>Edit Income</h3><button class="btn-icon modal-close-btn" id="closeEditIncomeModalBtn" title="Close" aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+            <div class="modal-body">
+                <div class="form-group"><label for="editIncDate">Date</label><input type="date" id="editIncDate" class="select-input"></div>
+                <div class="form-group"><label for="editIncDescription">Description</label><input type="text" id="editIncDescription" class="select-input"></div>
+                <div class="form-group"><label for="editIncAmount">Amount ($)</label><input type="number" step="0.01" id="editIncAmount" class="select-input"></div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-ghost" id="cancelEditIncomeBtn">Cancel</button><button class="btn btn-primary" id="saveEditIncomeBtn">Save Changes</button></div>
+        </div>
+    </div>
+
+    <div id="addProductModal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header"><h3>Add Product</h3><button class="btn-icon modal-close-btn" id="closeAddProductBtn" title="Close" aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+            <div class="modal-body">
+                <div class="form-group"><label for="newProdSku">SKU</label><input type="text" id="newProdSku" class="select-input" placeholder="e.g., WIDGET-001"></div>
+                <div class="form-group"><label for="newProdProduct">Product Name</label><input type="text" id="newProdProduct" class="select-input" placeholder="e.g., Tactical Widget"></div>
+                <div class="form-group"><label for="newProdColor">Color</label><input type="text" id="newProdColor" class="select-input" placeholder="Type a color name" list="colorOptions"></div>
+                <div class="form-group"><label for="newProdQty">Starting Quantity</label><input type="number" id="newProdQty" class="select-input" value="0" min="0"></div>
+                <div class="form-group"><label for="newProdWeight">Weight (g)</label><input type="number" id="newProdWeight" class="select-input" placeholder="e.g., 25"></div>
+                <div class="form-group"><label for="newProdPrintTime">Print Time</label><input type="text" id="newProdPrintTime" class="select-input" placeholder="e.g., 2h 30m"></div>
+                <div class="form-group"><label for="newProdDimensions">Dimensions</label><input type="text" id="newProdDimensions" class="select-input" placeholder="e.g., 50x30x10mm"></div>
+                <div class="form-group"><label for="newProdPrice">Selling Price ($)</label><input type="number" step="0.01" id="newProdPrice" class="select-input" placeholder="e.g., 14.99"></div>
+                <div class="form-group"><label for="newProdPackaging">Packaging Cost ($) <span style="color: var(--accent-text); font-size: 0.7rem;">PRO</span></label><input type="number" step="0.01" id="newProdPackaging" class="select-input" placeholder="Pro feature"></div>
+                <div class="form-group"><label for="newProdFees">Marketplace Fees (%) <span style="color: var(--accent-text); font-size: 0.7rem;">PRO</span></label><input type="number" step="0.1" id="newProdFees" class="select-input" placeholder="Pro feature"></div>
+                <div class="form-group"><label for="newProdLink">Purchase Link</label><input type="url" id="newProdLink" class="select-input" placeholder="https://..."></div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-ghost" id="cancelAddProductBtn">Cancel</button><button class="btn btn-primary" id="saveAddProductBtn">Add Product</button></div>
+        </div>
+    </div>
+
+    <div id="editProductModal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header"><h3>Edit Product</h3><button class="btn-icon modal-close-btn" id="closeEditProductBtn" title="Close" aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+            <div class="modal-body">
+                <div class="form-group"><label for="editProdSku">SKU</label><input type="text" id="editProdSku" class="select-input"></div>
+                <div class="form-group"><label for="editProdProduct">Product Name</label><input type="text" id="editProdProduct" class="select-input"></div>
+                <div class="form-group"><label for="editProdColor">Color</label><input type="text" id="editProdColor" class="select-input" list="colorOptions"></div>
+                <div class="form-group"><label for="editProdQty">Quantity</label><input type="number" id="editProdQty" class="select-input" min="0"></div>
+                <div class="form-group"><label for="editProdWeight">Weight (g)</label><input type="number" id="editProdWeight" class="select-input"></div>
+                <div class="form-group"><label for="editProdPrintTime">Print Time</label><input type="text" id="editProdPrintTime" class="select-input"></div>
+                <div class="form-group"><label for="editProdDimensions">Dimensions</label><input type="text" id="editProdDimensions" class="select-input"></div>
+                <div class="form-group"><label for="editProdPrice">Selling Price ($)</label><input type="number" step="0.01" id="editProdPrice" class="select-input"></div>
+                <div class="form-group"><label for="editProdPackaging">Packaging Cost ($)</label><input type="number" step="0.01" id="editProdPackaging" class="select-input"></div>
+                <div class="form-group"><label for="editProdFees">Marketplace Fees (%)</label><input type="number" step="0.1" id="editProdFees" class="select-input"></div>
+                <div class="form-group"><label for="editProdLink">Purchase Link</label><input type="url" id="editProdLink" class="select-input"></div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-ghost" id="cancelEditProductBtn">Cancel</button><button class="btn btn-primary" id="saveEditProductBtn">Save Changes</button></div>
+        </div>
+    </div>
+
+    <div id="undoConfirmModal" class="modal-overlay hidden">
+        <div class="modal-content" style="max-width: 380px;">
+            <div class="modal-body" style="text-align: center; padding: 2rem 1.5rem;">
+                <p style="font-size: 1.1rem; margin-bottom: 0.5rem;">Undo last action?</p>
+                <p id="undoDescription" style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1.5rem;"></p>
+                <div class="btn-row" style="justify-content: center;">
+                    <button class="btn btn-ghost" id="cancelUndoBtn">Cancel</button>
+                    <button class="btn btn-primary" id="confirmUndoBtn">Yes, Undo</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="upgradeModal" class="modal-overlay hidden">
+        <div class="modal-content" style="max-width: 380px;">
+            <div class="modal-body" style="text-align: center; padding: 2rem 1.5rem;">
+                <p style="font-size: 1.1rem; font-weight: 600; margin-bottom: 0.5rem;">⚠️ Free Plan Limit Reached</p>
+                <p id="upgradeDescription" style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1.5rem;"></p>
+                <p style="font-size: 0.9rem; margin-bottom: 1.5rem;"><strong>TactiPrint3D Pro</strong> — unlimited products, spools, sales, and advanced profit analytics.</p>
+                <div class="btn-row" style="justify-content: center;">
+                    <button class="btn btn-ghost" id="dismissUpgradeBtn">Not now</button>
+                    <a href="https://tactiprint3d.lemonsqueezy.com/checkout" target="_blank" class="btn btn-primary" style="text-decoration: none;">Upgrade to Pro — $4.99/mo</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="mobileMenu" class="menu-overlay">
+        <div class="menu-drawer">
+            <div class="menu-header">
+                <div class="nav-brand">
+                    <img src="icons/logo.png?v=50" alt="TactiPrint3D" class="navbar-logo">
+                    <span class="brand-text">TactiPrint<span class="accent-text">3D</span></span>
+                </div>
+                <button id="closeMenuBtn" class="btn-icon modal-close-btn" title="Close Menu" aria-label="Close Menu">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            <nav class="menu-links" id="mobileMenuLinks"></nav>
+        </div>
+    </div>
+
+    <datalist id="colorOptions"></datalist>
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-content">
+            <div class="spinner"></div>
+            <p id="loadingText" class="loading-text">Loading your data...</p>
+            <div id="loadingError" class="loading-error hidden">
+                <p>Couldn't reach the cloud.<br>Check your internet connection.</p>
+                <button id="retryLoadBtn" class="btn btn-primary">Retry</button>
+            </div>
+        </div>
+    </div>
+    <div id="notificationContainer" class="notification-container"></div>
+</body>
+</html>

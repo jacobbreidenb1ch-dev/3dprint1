@@ -1,0 +1,13 @@
+{
+  "name": "TactiPrint3D Business Companion",
+  "short_name": "TactiPrint3D",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0D0D0F",
+  "theme_color": "#0D0D0F",
+  "icons": [
+    { "src": "icons/logo.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/logo.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
